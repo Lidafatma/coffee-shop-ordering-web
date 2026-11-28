@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sudut Kecil — Pesan dari Meja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+  <!-- ========================================================================
+       CUSTOMER VIEW
+       ======================================================================== -->
+  <div id="cust">
+    <header class="hd" id="hd">
+      <div class="wrap bar">
+        <!-- Secret trigger: tap 5x to open Owner PIN modal -->
+        <div class="logo" id="logo" title="Ketuk 5x untuk Mode Pemilik">
+          <i>☕</i>
+          <span><b id="cname">Sudut Kecil</b></span>
+        </div>
+
+        <div class="rt">
+          <button class="ib" id="bfav" aria-label="Favorit">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/>
+            </svg>
+          </button>
+
+          <button class="ib" id="bcart" aria-label="Keranjang">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>
+            </svg>
+            <i class="cnt" id="cc" hidden></i>
+          </button>
+
+          <button class="ib" id="bell" aria-label="Status pesanan">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 6h14M5 12h14M5 18h9"/>
+            </svg>
+            <i class="cnt" id="sc" hidden></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="top">
+      <div class="wrap">
+        <h1>Mau Pesan<b>Apa Hari Ini?</b></h1>
+
+        <div class="sr">
+          <label>
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-4-4"/>
+            </svg>
+            <input id="q" placeholder="Cari menu favoritmu..." autocomplete="off">
+          </label>
+          <button class="fb" id="fbtn" aria-label="Filter">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+              <circle cx="16" cy="7" r="2"/>
+              <circle cx="8" cy="17" r="2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="pills" id="pills"></div>
+      <div id="promoBox"></div>
+      <div class="sec">
+        <span id="secT">Semua Menu</span>
+        <small id="secN"></small>
+      </div>
+      <div id="grid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       OWNER / CASHIER VIEW
+       ======================================================================== -->
+  <div id="owner" hidden>
+    <div class="top">
+      <div class="wrap">
+        <div class="ownbar">
+          <div class="logo"><i>☕</i>Dashboard Kasir</div>
+          <button class="tb" id="toCust">Mode Pelanggan</button>
+        </div>
+        <h1 style="font-size: 22px; margin: 10px 0 12px;">
+          Pesanan <b style="display: inline;">& Menu</b>
+        </h1>
+      </div>
+    </div>
+    <div class="wrap" id="ownBody"></div>
+  </div>
+
+  <!-- ========================================================================
+       OVERLAYS (BOTTOM SHEET & PIN MODAL)
+       ======================================================================== -->
+  <div id="scrim"></div>
+  <div id="sheet"></div>
+  <div id="modal"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC
+       ======================================================================== -->
+  <script src="script.js"></script>
+
+</body>
+</html>
+
