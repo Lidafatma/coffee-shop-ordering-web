@@ -86,18 +86,20 @@
        OWNER / CASHIER VIEW
        ======================================================================== -->
   <div id="owner" hidden>
-    <div class="top">
-      <div class="wrap">
-        <div class="ownbar">
-          <div class="logo"><i>☕</i>Dashboard Kasir</div>
-          <button class="tb" id="toCust">Mode Pelanggan</button>
+    <div class="wrap">
+      <section class="ohero">
+        <div class="ohero-top">
+          <div class="logo"><i>☕</i><span><b>Dashboard Kasir</b></span></div>
+          <button class="swbtn" id="toCust" type="button">
+            <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v1a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 13v7h14v-7"/></svg>
+            <span>Mode Pelanggan</span>
+          </button>
         </div>
-        <h1 style="font-size: 22px; margin: 10px 0 12px;">
-          Pesanan <b style="display: inline;">& Menu</b>
-        </h1>
-      </div>
+        <h1>Halo, <b>Pemilik</b></h1>
+        <div class="ohero-meta"><span id="odate"></span><span class="live" id="olive">Terhubung</span></div>
+      </section>
+      <div id="ownBody"></div>
     </div>
-    <div class="wrap" id="ownBody"></div>
   </div>
 
   <!-- ========================================================================
@@ -115,4 +117,3 @@
 
 </body>
 </html>
-
