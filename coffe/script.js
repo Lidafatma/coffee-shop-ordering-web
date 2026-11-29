@@ -1,1281 +1,1591 @@
-/* --- Helpers & Formatters --- */
-const IDR = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}[c]));
-const $ = (s) => document.querySelector(s);
-
-/* --- Constants & Initial Catalog --- */
-const CATS = {
-  asian: 'Asian',
-  western: 'Western',
-  beverage: 'Minuman',
-  snack: 'Snack',
-  dessert: 'Dessert'
-};
-
-const TINT = ['#f6efe6', '#f9e6ea', '#eaf2ec'];
-
-const GLY = {
-  asian: '<path d="M8 28h48a24 24 0 0 1-48 0zM24 8c-3 5 3 8 0 14M34 8c-3 5 3 8 0 14M44 8c-3 5 3 8 0 14M6 26l50-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
-  western: '<path d="M10 28a22 14 0 0 1 44 0zM8 36h48M10 44c8 6 36 6 44 0M12 36c4 4 8-4 12 0s8-4 12 0 8-4 12 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
-  beverage: '<path d="M14 18h30v18a15 15 0 0 1-30 0zM44 22h5a6 6 0 0 1 0 14h-6M22 6c-2 4 2 5 0 9M32 6c-2 4 2 5 0 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
-  snack: '<path d="M12 22l8-12h24l8 12v28H12zM12 22h40M24 32v10M32 32v10M40 32v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>',
-  dessert: '<path d="M12 50h40M16 50V32h32v18M16 32c0-8 8-10 16-10s16 2 16 10M32 22v-8M28 14h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
-};
-
-const CUS = {
-  beverage: [['Suhu', ['Es', 'Panas'], 0], ['Level gula', ['0%', '50%', '100%'], 1]],
-  asian: [['Level pedas', ['Tidak', 'Sedang', 'Pedas'], 0]],
-  snack: [['Level pedas', ['Tidak', 'Sedang', 'Pedas'], 0]],
-  western: [['Tambahan', ['Tanpa', 'Extra keju', 'Extra saus'], 0]],
-  dessert: [['Sajian', ['Biasa', 'Extra topping'], 0]]
-};
-
-const MENU = [
-  ['a1', 'asian', 'Nasi Goreng Kampung', 'Nasi, telur mata sapi, ayam suwir', 32000],
-  ['a2', 'asian', 'Ayam Katsu Curry', 'Katsu renyah, kari Jepang pekat', 38000],
-  ['a3', 'asian', 'Mie Ayam Jamur', 'Mie kenyal, ayam kecap, pangsit', 28000],
-  ['a4', 'asian', 'Beef Bulgogi Bowl', 'Sapi manis gurih, kimchi, nasi', 45000],
-  ['w1', 'western', 'Smash Burger', 'Dua patty, cheddar, saus rumah', 48000],
-  ['w2', 'western', 'Spaghetti Carbonara', 'Krim, telur, smoked beef, lada hitam', 42000],
-  ['w3', 'western', 'Grilled Chicken Plate', 'Ayam panggang, mashed potato', 46000],
-  ['w4', 'western', 'Club Sandwich', 'Roti panggang, ayam, telur, keju', 36000],
-  ['b1', 'beverage', 'Kopi Susu Aren', 'Espresso, susu segar, gula aren', 24000],
-  ['b2', 'beverage', 'Es Teh Tarik', 'Teh pekat berbusa, susu kental', 18000],
-  ['b3', 'beverage', 'Matcha Latte', 'Matcha ceremonial, susu oat', 28000],
-  ['b4', 'beverage', 'Lemon Mint Soda', 'Lemon segar, daun mint, soda', 22000],
-  ['s1', 'snack', 'Kentang Goreng', 'Garing, bumbu truffle, saus sambal', 24000],
-  ['s2', 'snack', 'Pisang Goreng Keju', 'Pisang kepok, keju, susu', 20000],
-  ['s3', 'snack', 'Dimsum Ayam (4)', 'Kukus, saus chili oil', 26000],
-  ['s4', 'snack', 'Tahu Crispy', 'Tahu goreng tepung, cabai garam', 18000],
-  ['d1', 'dessert', 'Tiramisu Cup', 'Mascarpone, kopi, kakao', 30000],
-  ['d2', 'dessert', 'Es Krim Gula Aren', 'Dua scoop, cookie crumble', 26000],
-  ['d3', 'dessert', 'Pancake Madu', 'Tiga susun, mentega, madu', 32000],
-  ['d4', 'dessert', 'Brownies Hangat', 'Cokelat pekat, es krim vanila', 28000]
-].map((a) => ({
-  id: a[0],
-  cat: a[1],
-  name: a[2],
-  desc: a[3],
-  price: a[4]
-}));
-
-const DEF = {
-  a1: { best: 1 },
-  w1: { best: 1 },
-  b1: { best: 1 },
-  s1: { best: 1 },
-  d1: { best: 1 },
-  d2: { promo: 20 },
-  b3: { promo: 15 },
-  s3: { promo: 10 }
-};
-
-const STATUS = ['menunggu', 'diproses', 'selesai'];
-const SL = ['Menunggu', 'Diproses', 'Selesai'];
-const normSt = (s) => (s === 'baru' ? 'menunggu' : s === 'dimasak' ? 'diproses' : s === 'siap' ? 'selesai' : s);
-
-/* --- Local Storage & Application State --- */
-const LS = {
-  get(k, d) {
-    try {
-      const v = localStorage.getItem(k);
-      return v ? JSON.parse(v) : d;
-    } catch (e) {
-      return d;
-    }
-  },
-  set(k, v) {
-    try {
-      localStorage.setItem(k, JSON.stringify(v));
-    } catch (e) {}
-  }
-};
-
-const S = {
-  cat: 'all',
-  q: '',
-  sort: '',
-  avail: false,
-  cart: {},
-  cust: {},
-  favs: LS.get('sk_favs', []),
-  opts: {},
-  orders: [],
-  mine: LS.get('sk_mine', []),
-  table: LS.get('sk_table', '5'),
-  owner: false,
-  demo: true,
-  tab: 'orders',
-  db: null,
-  pay: 'qris',
-  wallet: 'GoPay',
-  note: '',
-  last: null,
-  mode: '',
-  det: null
-};
-
-const local = { orders: {}, menuopts: {} };
-
-function toast(m) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = m;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 3500);
-}
-
-/* --- Data Store (Local / Shared DB Adapter) --- */
-const store = {
-  async set(col, id, data) {
-    if (S.db) {
-      try {
-        await S.db.collection(col).doc(id).set(data);
-        return true;
-      } catch (e) {
-        console.warn(e);
-        toast(e && e.code === 'permission-denied' ? 'Ditolak server. Login sebagai pemilik dulu.' : 'Gagal menyimpan. Cek koneksi internet.');
-        return false;
-      }
-    }
-    local[col][id] = data;
-    store.pull(col);
-    return true;
-  },
-  async del(col, id) {
-    if (S.db) {
-      try {
-        await S.db.collection(col).doc(id).delete();
-      } catch (e) {
-        console.warn(e);
-      }
-    } else {
-      delete local[col][id];
-      store.pull(col);
-    }
-  },
-  apply(col, arr) {
-    if (col === 'orders') {
-      S.orders = arr
-        .map((o) => ({ ...o, status: normSt(o.status), items: o.items || [] }))
-        .sort((a, b) => b.ts - a.ts);
-    } else {
-      S.opts = Object.fromEntries(arr.map((o) => [o.id, o]));
-      rebuild();
-    }
-    refresh();
-  },
-  pull(col) {
-    store.apply(col, Object.entries(local[col]).map(([id, d]) => ({ id, ...d })));
-  },
-  watch(col) {
-    S.db.collection(col).onSnapshot(
-      (s) => store.apply(col, s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-      (e) => console.warn(e)
-    );
-  }
-};
-
-let ITEMS = [];
-const opt = (id) => ITEMS.find((m) => m.id === id) || { best: false, promo: 0, sold: false, price: 0 };
-const base = (m) => m.price;
-const price = (m) => Math.round((m.price * (1 - (m.promo || 0) / 100)) / 100) * 100;
-const rating = (id) => (4.3 + ((id.charCodeAt(0) * 7 + id.charCodeAt(1) * 3) % 7) / 10).toFixed(1);
-
-const heart = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
-const safeImg = (v) => (typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : '');
-const thumb = (m) => (safeImg(m.img) ? `<img src="${safeImg(m.img)}" alt="">` : `<svg viewBox="0 0 64 64">${GLY[m.cat] || GLY.snack}</svg>`);
-const plate = (m, i) => `<div class="plate${safeImg(m.img) ? ' ph' : ''}" style="--i:${i || 0}">${thumb(m)}</div>`;
-
-const myOrders = () => S.orders.filter((o) => S.mine.includes(o.id));
-const active = () => myOrders().filter((o) => o.status !== 'selesai');
-
 /* ==========================================================================
-   CUSTOMER UI RENDERERS
+   1. VARIABLES & BASE RESET
    ========================================================================== */
-function pills() {
-  const it = [
-    ['all', 'Semua'],
-    ['fav', 'Favorit'],
-    ['promo', 'Promo'],
-    ['best', 'Best Seller'],
-    ...Object.entries(CATS)
-  ];
-  $('#pills').innerHTML = it
-    .map(([k, l]) => `<button class="pill${S.cat === k ? ' on' : ''}" data-c="${k}">${l}</button>`)
-    .join('');
+:root {
+  --bg: #fafafa;
+  --ink: #141414;
+  --mut: #7a7a7a;
+  --soft: #f2f2f2;
+  --line: #ececec;
+  --acc: #ff5a2b;
+  --cream: #f6efe6;
+  --blush: #f9e6ea;
+  --sage: #eaf2ec;
+  --r: 22px;
+  color-scheme: light;
+  box-sizing: border-box;
 }
 
-function promoBox() {
-  const n = ITEMS.filter((m) => opt(m.id).promo && !opt(m.id).sold).length;
-  $('#promoBox').innerHTML =
-    n && S.cat !== 'promo'
-      ? `<div class="promo">
-           <div>
-             <b>Promo spesial hari ini</b>
-             <span>${n} menu diskon, selama persediaan ada</span>
-           </div>
-           <button data-c="promo">Lihat</button>
-         </div>`
-      : '';
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-function list() {
-  let L = ITEMS.filter(
-    (m) =>
-      (S.cat === 'all' ||
-        (S.cat === 'fav'
-          ? S.favs.includes(m.id)
-          : S.cat === 'promo'
-          ? opt(m.id).promo
-          : S.cat === 'best'
-          ? opt(m.id).best
-          : m.cat === S.cat)) &&
-      (!S.q || (m.name + m.desc).toLowerCase().includes(S.q)) &&
-      (!S.avail || !opt(m.id).sold)
-  );
-  if (S.sort) {
-    L.sort((a, b) => (S.sort === 'lo' ? price(a) - price(b) : price(b) - price(a)));
-  }
-  return L;
+[hidden] {
+  display: none !important;
 }
 
-const favBtn = (m) =>
-  `<button class="fv${S.favs.includes(m.id) ? ' on' : ''}" data-f="${m.id}" aria-label="Favorit">${heart}</button>`;
-
-function longCard(m, i) {
-  const q = S.cart[m.id] || 0;
-  const p = price(m);
-  return `
-    <article class="card${m.sold ? ' sold' : ''}" data-d="${m.id}" style="--i:${Math.min(i, 10)}; background:${TINT[i % 3]}">
-      ${favBtn(m)}
-      <div class="tx">
-        <div class="bd">
-          ${m.promo ? `<span class="tg d">Diskon ${m.promo}%</span>` : ''}
-          ${m.best ? '<span class="tg b">★ Best Seller</span>' : ''}
-        </div>
-        <h3>${esc(m.name)}</h3>
-        <span class="sb">${esc(m.desc)}</span>
-        <div class="pr">${m.promo ? `<s>${IDR(m.price)}</s>` : ''}${IDR(p)}</div>
-        ${
-          m.sold
-            ? '<button class="go" disabled>Habis</button>'
-            : q
-            ? `<div class="q"><button data-m="${m.id}">−</button><span>${q}</span><button data-p="${m.id}">+</button></div>`
-            : `<button class="go" data-p="${m.id}">Pesan</button>`
-        }
-      </div>
-      <div class="vis">${plate(m, i)}</div>
-    </article>`;
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #fce8d5 0, #fafafa 380px) no-repeat #fafafa;
+  color: var(--ink);
+  font: 13.5px/1.45 'Plus Jakarta Sans', system-ui, sans-serif;
+  padding-bottom: 60px;
 }
 
-function pCard(m, i) {
-  const q = S.cart[m.id] || 0;
-  return `
-    <article class="card pt${m.sold ? ' sold' : ''}" data-d="${m.id}" style="--i:${Math.min(i, 10)}; background:${TINT[i % 3]}">
-      ${favBtn(m)}
-      <h3>${esc(m.name)}</h3>
-      <div class="pvis">
-        ${plate(m, i)}
-        ${m.sold ? '<span class="soldtag">Habis</span>' : ''}
-      </div>
-      <div class="pf">
-        <div class="pp2">${IDR(price(m))}</div>
-        ${
-          m.sold
-            ? ''
-            : q
-            ? `<div class="q mini"><button data-m="${m.id}">−</button><span>${q}</span><button data-p="${m.id}">+</button></div>`
-            : `<button class="pl" data-p="${m.id}" aria-label="Tambah">+</button>`
-        }
-      </div>
-    </article>`;
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
 }
 
-function grid() {
-  const L = list();
-  const F = L.filter((m) => m.promo || m.best);
-  const R = L.filter((m) => !(m.promo || m.best));
-
-  $('#secT').textContent =
-    S.cat === 'all'
-      ? 'Semua Menu'
-      : S.cat === 'fav'
-      ? 'Favoritmu'
-      : S.cat === 'promo'
-      ? 'Sedang Promo'
-      : S.cat === 'best'
-      ? 'Best Seller'
-      : CATS[S.cat];
-  $('#secN').textContent = L.length + ' menu';
-
-  let h = '';
-  if (F.length) {
-    h += (R.length ? '<div class="sub">Promo & Best Seller</div>' : '') + `<div class="grid lgg">${F.map(longCard).join('')}</div>`;
-  }
-  if (R.length) {
-    h += (F.length ? '<div class="sub">Menu lainnya</div>' : '') + `<div class="grid ptg">${R.map(pCard).join('')}</div>`;
-  }
-
-  $('#grid').innerHTML =
-    h || `<div class="empty">${S.cat === 'fav' ? 'Belum ada favorit. Ketuk hati di menu yang kamu suka.' : 'Menu tidak ditemukan.'}</div>`;
+select,
+input,
+textarea {
+  color: var(--ink);
+  font-family: inherit;
 }
 
-const cartList = () =>
-  Object.entries(S.cart)
-    .filter(([, q]) => q > 0)
-    .map(([id, q]) => {
-      const m = ITEMS.find((x) => x.id === id);
-      return m ? { ...m, q, p: price(m), c: S.cust[id] || '' } : {};
-    })
-    .filter((i) => i.id);
-
-const total = () => cartList().reduce((a, i) => a + i.p * i.q, 0);
-
-function nav(bump) {
-  const n = cartList().reduce((a, i) => a + i.q, 0);
-  const a = active().length;
-  $('#cc').hidden = !n;
-  $('#cc').textContent = n;
-  $('#sc').hidden = !a;
-  $('#sc').textContent = a;
-  $('#bfav').classList.toggle('on', S.cat === 'fav');
-
-  if (bump) {
-    const b = $('#bcart');
-    b.classList.remove('bump');
-    void b.offsetWidth;
-    b.classList.add('bump');
-  }
+h1, h2, h3,
+.logo b,
+.code,
+.stats b,
+.pr2 {
+  font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 /* ==========================================================================
-   BOTTOM SHEETS (DETAIL, CART, PAYMENT, STATUS, FILTER)
+   2. HEADER & NAVIGATION BAR
    ========================================================================== */
-function open(html, mode) {
-  S.mode = mode;
-  $('#sheet').innerHTML = '<div class="grab"></div>' + html;
-  $('#sheet').classList.add('on');
-  $('#scrim').classList.add('on');
-  nav();
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 18px;
 }
 
-function close() {
-  S.mode = '';
-  $('#sheet').classList.remove('on');
-  $('#scrim').classList.remove('on');
-  nav();
+.top {
+  padding: 4px 0 8px;
 }
 
-function detSheet() {
-  const D = S.det;
-  const m = ITEMS.find((x) => x.id === D.id);
-  const o = opt(m.id);
-  const f = S.favs.includes(m.id);
-  const cu = CUS[m.cat];
-
-  open(
-    `<div class="det">
-      <button class="ib back" data-go="close" aria-label="Tutup">
-        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
-      </button>
-      <div style="margin-top:8px">${plate(m, 0)}</div>
-      <div class="bd" style="justify-content:center; margin:12px 0 0">
-        ${o.promo ? `<span class="tg d">Diskon ${o.promo}%</span>` : ''}
-        ${o.best ? '<span class="tg b">★ Best Seller</span>' : ''}
-      </div>
-    </div>
-    <div class="dbody">
-      <div class="dh">
-        <h2>${esc(m.name)}</h2>
-        <div class="q" style="background:var(--soft)">
-          <button data-dq="-1">−</button>
-          <span>${D.q}</span>
-          <button data-dq="1">+</button>
-        </div>
-      </div>
-      <div class="dh" style="margin-top:8px">
-        <span><span class="stars">★★★★★</span> <b>${rating(m.id)}</b> <span class="mut">· 120+ ulasan</span></span>
-        <span class="pr2">${IDR(price(m))}${o.promo ? `<s>${IDR(base(m))}</s>` : ''}</span>
-      </div>
-      <div class="dh" style="margin-top:16px">
-        <b>Tentang Menu</b>
-        <button class="hrt${f ? ' on' : ''}" data-f="${m.id}" aria-label="Favorit">${heart}</button>
-      </div>
-      <p class="mut" style="margin:4px 0 0">${esc(m.desc)}. Dibuat segar saat dipesan, disajikan langsung ke mejamu.</p>
-      ${cu
-        .map(
-          (c, gi) =>
-            `<div class="opt"><b>${c[0]}</b><div>${c[1]
-              .map((v, vi) => `<button class="pill${D.sel[gi] === vi ? ' on' : ''}" data-sel="${gi}|${vi}">${v}</button>`)
-              .join('')}</div></div>`
-        )
-        .join('')}
-      <button class="cta" data-go="addd" ${o.sold ? 'disabled style="background:#bbb"' : ''}>
-        ${o.sold ? 'Sedang habis' : 'Tambah ke Keranjang · ' + IDR(price(m) * D.q)}
-      </button>
-    </div>`,
-    'det'
-  );
+#owner .top {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
 }
 
-function cartSheet() {
-  const L = cartList();
-  if (!L.length) {
-    open(
-      `<div class="center" style="padding:30px 0">
-        <h2>Keranjang masih kosong</h2>
-        <p class="mut">Pilih menu favoritmu dulu.</p>
-        <button class="cta" data-go="close">Lihat menu</button>
-      </div>`,
-      'cart'
-    );
-    return;
-  }
-
-  const sub = total();
-  const tax = sub * 0.1;
-
-  open(
-    `<h2>Pesananmu</h2>
-    <div class="line" style="border:0; padding:2px 0 6px">
-      <span class="mut">Nomor meja</span>
-      <select class="pill" data-tbl="1">${tOpts(S.table)}</select>
-    </div>
-    ${L.map(
-      (i) =>
-        `<div class="line">
-          <div class="n">${esc(i.name)}<small>${i.c ? i.c + ' · ' : ''}${IDR(i.p)}</small></div>
-          <div class="q"><button data-m="${i.id}">−</button><span>${i.q}</span><button data-p="${i.id}">+</button></div>
-        </div>`
-    ).join('')}
-    <textarea id="note" rows="2" placeholder="Catatan (misal: tanpa bawang)">${esc(S.note)}</textarea>
-    <div style="margin-top:12px">
-      <div class="sum"><span>Subtotal</span><span>${IDR(sub)}</span></div>
-      <div class="sum"><span>Pajak 10%</span><span>${IDR(tax)}</span></div>
-      <div class="sum t"><span>Total</span><span>${IDR(sub + tax)}</span></div>
-    </div>
-    <button class="cta" data-go="pay">Lanjut ke pembayaran</button>`,
-    'cart'
-  );
+.hd {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0 10px;
+  transition: background 0.25s, box-shadow 0.25s;
 }
 
-function qrSvg(seed) {
-  let s = seed;
-  const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const N = 25;
-  let c = '';
-  const f = (x, y) =>
-    `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#111"/>`;
-
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const F = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
-      if (!F && r() > 0.52) c += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 25 25" width="100%" shape-rendering="crispEdges">${c}${f(0, 0)}${f(18, 0)}${f(0, 18)}</svg>`;
+.hd.sc {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
 }
 
-function paySheet() {
-  const t = Math.round(total() * 1.1);
-  const M = [
-    ['qris', 'QRIS', 'Scan dengan e-wallet atau m-banking apa pun'],
-    ['wallet', 'E-wallet', 'GoPay, OVO, DANA'],
-    ['cash', 'Bayar di kasir', 'Tunjukkan kode pesanan ke kasir']
-  ];
-
-  open(
-    `<h2>Pembayaran</h2>
-    <p class="mut" style="margin:0">Total <b style="color:var(--ink)">${IDR(t)}</b> · Meja ${S.table}</p>
-    <div class="pm">
-      ${M.map(([k, l, d]) => `<button data-pm="${k}" class="${S.pay === k ? 'on' : ''}"><b>${l}</b><i>${d}</i></button>`).join('')}
-    </div>
-    ${S.pay === 'qris' ? `<div class="qr">${qrSvg(t)}</div><p class="center demo">QRIS simulasi untuk demo. Hubungkan ke payment gateway untuk transaksi asli.</p>` : ''}
-    ${S.pay === 'wallet' ? `<div style="display:flex; gap:8px">${['GoPay', 'OVO', 'DANA'].map((w) => `<button class="pill${S.wallet === w ? ' on' : ''}" data-w="${w}">${w}</button>`).join('')}</div>` : ''}
-    ${S.pay === 'cash' ? '<p class="mut">Pesanan langsung masuk dapur. Kamu bayar saat selesai di kasir.</p>' : ''}
-    <button class="cta" data-go="confirm" id="payBtn">${S.pay === 'cash' ? 'Kirim pesanan' : S.pay === 'qris' ? 'Saya sudah bayar' : 'Bayar dengan ' + S.wallet}</button>
-    <button class="cta alt" data-go="cart">Kembali</button>`,
-    'pay'
-  );
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-async function confirmPay() {
-  const b = $('#payBtn');
-  b.textContent = 'Memproses…';
-  b.disabled = true;
-  await new Promise((r) => setTimeout(r, S.pay === 'cash' ? 400 : 1400));
-
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  const code = 'A' + Math.floor(100 + Math.random() * 900);
-  const o = {
-    code,
-    table: S.table,
-    items: cartList().map((i) => ({
-      id: i.id,
-      n: i.name + (i.c ? ' · ' + i.c : ''),
-      q: i.q,
-      p: i.p
-    })),
-    total: Math.round(total() * 1.1),
-    method: S.pay === 'wallet' ? S.wallet : S.pay === 'qris' ? 'QRIS' : 'Kasir',
-    paid: S.pay !== 'cash',
-    status: 'menunggu',
-    note: S.note,
-    ts: Date.now()
-  };
-
-  S.mine.push(id);
-  LS.set('sk_mine', S.mine);
-  S.last = id;
-  S.orders = [{ id, ...o }, ...S.orders.filter((x) => x.id !== id)];
-
-  const ok = await store.set('orders', id, o);
-  if (!ok) {
-    S.mine = S.mine.filter((x) => x !== id);
-    LS.set('sk_mine', S.mine);
-    S.orders = S.orders.filter((x) => x.id !== id);
-    const b = $('#payBtn');
-    if (b) { b.disabled = false; b.textContent = 'Coba lagi'; }
-    nav();
-    return;
-  }
-  S.cart = {};
-  S.cust = {};
-  S.note = '';
-  doneSheet();
-  nav();
-  confetti();
+.logo {
+  font-weight: 800;
+  font-size: 15.5px;
+  letter-spacing: -0.02em;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-const track = (o) =>
-  `<div class="track">${SL.map((l, k) => `<div class="st${k <= STATUS.indexOf(o.status) ? ' on' : ''}">${l}</div>`).join('')}</div>`;
-
-const stMsg = (s) =>
-  s === 'menunggu'
-    ? 'Dapur sedang menerima pesananmu'
-    : s === 'diproses'
-    ? 'Pesananmu sedang diracik'
-    : 'Pesanan siap, selamat menikmati!';
-
-function doneSheet() {
-  const o = S.orders.find((x) => x.id === S.last);
-  if (!o) {
-    close();
-    return;
-  }
-
-  open(
-    `<div class="center">
-      <svg class="ck" viewBox="0 0 96 96">
-        <circle cx="48" cy="48" r="40"/>
-        <path d="M30 49l13 13 24-27"/>
-      </svg>
-      <p class="mut" style="margin:6px 0 0">${o.paid ? 'Pembayaran diterima' : 'Pesanan terkirim'} · Meja ${esc(o.table)}</p>
-      <div class="code">${esc(o.code)}</div>
-      <p id="dmsg" style="margin:4px 0 0">${stMsg(o.status)}</p>
-      <div id="dtr">${track(o)}</div>
-      ${!o.paid ? `<p class="demo">Bayar ${IDR(o.total)} di kasir dengan kode ${esc(o.code)}.</p>` : ''}
-      <button class="cta" data-go="close">Pesan lagi</button>
-    </div>`,
-    'done'
-  );
+.logo b {
+  font-weight: 600;
 }
 
-function statusSheet() {
-  const L = myOrders();
-  open(
-    `<h2>Status Pesanan</h2>` +
-      (L.length
-        ? L.map(
-            (o) =>
-              `<div class="oc">
-                <div class="h">
-                  <b>${esc(o.code)} · Meja ${esc(o.table)}</b>
-                  <span class="badge ${esc(o.status)}">${SL[STATUS.indexOf(o.status)] || ''}</span>
-                </div>
-                <div class="mut" style="margin:6px 0">${o.items.map((i) => `${i.q}× ${esc(i.n)}`).join(', ')}</div>
-                ${track(o)}
-                <div class="demo">${IDR(o.total)} · ${o.paid ? 'Lunas' : 'Bayar di kasir'}</div>
-              </div>`
-          ).join('')
-        : '<p class="mut center" style="padding:24px 0">Belum ada pesanan aktif.</p>'),
-    'status'
-  );
+.logo span {
+  display: block;
+  line-height: 1.15;
 }
 
-function filterSheet() {
-  open(
-    `<h2>Filter & Urutkan</h2>
-    <div class="opt">
-      <b>Urutkan harga</b>
-      <div>
-        ${[['', 'Default'], ['lo', 'Termurah'], ['hi', 'Termahal']]
-          .map(([k, l]) => `<button class="pill${S.sort === k ? ' on' : ''}" data-sort="${k}">${l}</button>`)
-          .join('')}
-      </div>
-    </div>
-    <div class="opt">
-      <b>Ketersediaan</b>
-      <div>
-        <button class="pill${!S.avail ? ' on' : ''}" data-av="0">Semua</button>
-        <button class="pill${S.avail ? ' on' : ''}" data-av="1">Hanya yang tersedia</button>
-      </div>
-    </div>
-    <button class="cta" data-go="close">Terapkan</button>`,
-    'filter'
-  );
+.logo small {
+  display: inline-block;
+  background: #fff;
+  border-radius: 99px;
+  padding: 2px 9px;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mut);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-function confetti() {
-  const cols = ['#ff5a2b', '#f5c04a', '#2f9e6a', '#f9e6ea', '#141414'];
-  for (let i = 0; i < 26; i++) {
-    const e = document.createElement('i');
-    e.className = 'conf';
-    const a = Math.random() * Math.PI * 2;
-    const d = 90 + Math.random() * 150;
-    e.style.cssText = `background:${cols[i % 5]}; --x:${Math.cos(a) * d}px; --y:${Math.sin(a) * d - 40}px; --r:${Math.random() * 540}deg; animation-delay:${Math.random() * 0.15}s`;
-    document.body.appendChild(e);
-    setTimeout(() => e.remove(), 1600);
-  }
+.logo i {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-style: normal;
+  font-size: 15px;
+  transition: transform 0.2s;
+}
+
+.logo i.img {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.logo i img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logo:active i {
+  transform: scale(0.9) rotate(-8deg);
+}
+
+.rt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tb {
+  background: #fff;
+  border-radius: 99px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ib {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ib svg,
+.nv svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ib .cnt {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--acc);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+.ib.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ib.bump {
+  animation: pop 0.4s;
+}
+
+.dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  border: 2px solid #fff;
 }
 
 /* ==========================================================================
-   OWNER / CASHIER UI & ACTIONS
+   3. HERO, SEARCH & CATEGORY PILLS
    ========================================================================== */
-const CFG = () => S.opts._cfg || {};
-const tables = () => Math.max(1, Math.min(99, +CFG().tables || 20));
-const tOpts = (v) =>
-  Array.from({ length: tables() }, (_, i) => `<option${String(i + 1) === String(v) ? ' selected' : ''}>${i + 1}</option>`).join('');
-
-function rebuild() {
-  const out = [];
-  MENU.forEach((m) => {
-    const o = S.opts[m.id];
-    const d = DEF[m.id] || {};
-    if (!o) {
-      out.push({ ...m, img: '', best: !!d.best, promo: d.promo || 0, sold: false });
-      return;
-    }
-    if (o.hidden) return;
-    out.push({
-      id: m.id,
-      cat: CATS[o.cat] ? o.cat : m.cat,
-      name: o.name || m.name,
-      desc: o.desc !== undefined ? o.desc : m.desc,
-      price: +o.price || m.price,
-      img: o.img || '',
-      best: !!o.best,
-      promo: +o.promo || 0,
-      sold: !!o.sold
-    });
-  });
-
-  Object.values(S.opts)
-    .filter((o) => o.custom && !o.hidden && o.id && o.id[0] !== '_')
-    .sort((a, b) => (a.ts || 0) - (b.ts || 0))
-    .forEach((o) =>
-      out.push({
-        id: o.id,
-        cat: CATS[o.cat] ? o.cat : 'snack',
-        name: o.name || 'Menu baru',
-        desc: o.desc || '',
-        price: +o.price || 0,
-        img: o.img || '',
-        best: !!o.best,
-        promo: +o.promo || 0,
-        sold: !!o.sold
-      })
-    );
-
-  ITEMS = out;
+h1 {
+  font-size: 24px;
+  line-height: 1.12;
+  margin: 12px 0 14px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: #555;
 }
 
-function ownerView() {
-  const paid = S.orders.filter((o) => o.paid);
-  const rev = paid.reduce((a, o) => a + o.total, 0);
-  const act = S.orders.filter((o) => o.status !== 'selesai');
-  const cnt = {};
-  S.orders.forEach((o) => o.items.forEach((i) => (cnt[i.n] = (cnt[i.n] || 0) + i.q)));
-  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-
-  let h = `
-    <div class="stats">
-      <div><b>${IDR(rev)}</b><small>Omzet lunas</small></div>
-      <div><b>${S.orders.length}</b><small>Pesanan</small></div>
-      <div><b style="font-size:14px">${top ? esc(top[0]) : '-'}</b><small>Terlaris</small></div>
-    </div>
-    <div class="pills">
-      ${[['orders', 'Pesanan (' + act.length + ')'], ['menu', 'Menu'], ['cfg', 'Pengaturan']]
-        .map(([k, l]) => `<button class="pill${S.tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`)
-        .join('')}
-    </div>`;
-
-  if (S.tab === 'orders') {
-    h += `<button class="cta s" data-pos="1">+ Buat pesanan baru</button>`;
-    h += S.orders.length
-      ? S.orders.map((o) => {
-          const i = STATUS.indexOf(o.status);
-          const nx = STATUS[i + 1];
-          return `
-            <div class="ord st-${esc(o.status)}">
-              <div class="h">
-                <b>${esc(o.code)} · Meja ${esc(o.table)}</b>
-                <span class="badge ${esc(o.status)}">${SL[i] || ''}</span>
-              </div>
-              <div class="oi">
-                ${o.items.map((x) => `${x.q}× ${esc(x.n)}`).join(', ')}
-                ${o.note ? `<br><i class="mut">“${esc(o.note)}”</i>` : ''}
-              </div>
-              <div class="om">
-                <b>${IDR(o.total)}</b>
-                <span>${esc(o.method)}</span>
-                <span class="pay ${o.paid ? 'ok' : 'no'}">${o.paid ? 'Lunas' : 'Belum bayar'}</span>
-              </div>
-              <div class="ac">
-                ${nx ? `<button class="sm ${nx === 'selesai' ? 'gr' : 'am'}" data-st="${o.id}|${nx}">${nx === 'selesai' ? 'Tandai selesai' : 'Proses pesanan'}</button>` : ''}
-                ${!o.paid ? `<button class="sm og" data-paid="${o.id}">Tandai lunas</button>` : ''}
-                <button class="sm rd" data-del="orders|${o.id}">Hapus</button>
-              </div>
-            </div>`;
-        }).join('')
-      : '<div class="empty">Belum ada pesanan masuk.</div>';
-  } else if (S.tab === 'menu') {
-    h +=
-      `<button class="cta s" data-edit="new">+ Tambah menu baru</button>` +
-      ITEMS.map(
-        (m) => `
-          <div class="mrow">
-            <div class="mr">
-              <div class="th">${thumb(m)}</div>
-              <div style="min-width:0">
-                <b>${esc(m.name)}</b>
-                <div class="mut">${CATS[m.cat]} · ${IDR(price(m))}</div>
-              </div>
-            </div>
-            <button class="sm o" data-edit="${m.id}" style="margin:0">Edit</button>
-            <div class="ctl">
-              <label><input type="checkbox" data-ob="${m.id}" ${m.best ? 'checked' : ''}>Best seller</label>
-              <label><input type="checkbox" data-os="${m.id}" ${m.sold ? 'checked' : ''}>Habis</label>
-              <label>Diskon
-                <select data-op="${m.id}">
-                  ${[0, 10, 15, 20, 30, 50].map((p) => `<option value="${p}"${m.promo === p ? ' selected' : ''}>${p}%</option>`).join('')}
-                </select>
-              </label>
-              <label>Harga <input type="number" step="500" min="0" data-opr="${m.id}" value="${m.price}"></label>
-            </div>
-          </div>`
-      ).join('');
-  } else {
-    const lg = safeImg(S.cfgLogo !== undefined ? S.cfgLogo : CFG().logo || '');
-    h += `
-      <div class="oc">
-        <div class="center">
-          <div class="th big" id="lprev">${lg ? `<img src="${lg}" alt="">` : '☕'}</div>
-          <label class="sm" style="display:inline-block; cursor:pointer">Pilih logo<input type="file" accept="image/*" id="flogo" hidden></label>
-          <button class="sm o" data-rmlogo="1">Hapus logo</button>
-        </div>
-        <label class="fl">Nama cafe<input class="in" id="c_n" value="${esc(CFG().name || 'Sudut Kecil')}"></label>
-        <label class="fl">Jumlah meja<input class="in" type="number" id="c_t" min="1" max="99" value="${tables()}"></label>
-        <button class="cta s" data-go="savecfg" style="margin-top:12px">Simpan pengaturan</button>
-      </div>`;
-  }
-
-  $('#ownBody').innerHTML = h + (S.demo ? '<p class="demo">Mode demo lokal: data tersimpan di perangkat ini saja.</p>' : '');
+h1 b {
+  color: var(--ink);
+  font-weight: 700;
+  display: block;
 }
 
-function saveOpt(id, patch) {
-  const { id: _, ...cur } = S.opts[id] || {};
-  const it = opt(id);
-  store.set('menuopts', id, {
-    ...cur,
-    best: it.best,
-    promo: it.promo,
-    sold: it.sold,
-    price: it.price,
-    ...patch
-  });
+.sr {
+  display: flex;
+  gap: 10px;
 }
 
-function readImg(f, sz = 440, type = 'image/jpeg') {
-  return new Promise((res, rej) => {
-    const u = URL.createObjectURL(f);
-    const im = new Image();
-    im.onload = () => {
-      const k = Math.min(im.width, im.height);
-      const c = document.createElement('canvas');
-      c.width = c.height = sz;
-      const x = c.getContext('2d');
-      if (type === 'image/jpeg') {
-        x.fillStyle = '#fff';
-        x.fillRect(0, 0, sz, sz);
-      }
-      x.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, sz, sz);
-      URL.revokeObjectURL(u);
-      res(c.toDataURL(type, 0.85));
-    };
-    im.onerror = rej;
-    im.src = u;
-  });
+.sr label {
+  flex: 1;
+  background: #fff;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
 }
 
-function editSheet(id) {
-  const nw = id === 'new';
-  const m = nw ? { cat: 'snack', name: '', desc: '', price: 20000, promo: 0, best: false, sold: false, img: '' } : opt(id);
-  S.ed = { id, img: m.img || '' };
-
-  open(
-    `<h2>${nw ? 'Tambah menu' : 'Edit menu'}</h2>
-    <div class="center">
-      <div class="th big" id="prev">${thumb(m)}</div>
-      <label class="sm" style="display:inline-block; cursor:pointer">Pilih foto<input type="file" accept="image/*" id="fimg" hidden></label>
-      <button class="sm o" data-rmimg="1">Hapus foto</button>
-    </div>
-    <label class="fl">Nama menu<input class="in" id="f_n" value="${esc(m.name)}" placeholder="Contoh: Nasi Goreng Spesial"></label>
-    <label class="fl">Kategori
-      <select class="in" id="f_c">
-        ${Object.entries(CATS).map(([k, l]) => `<option value="${k}"${m.cat === k ? ' selected' : ''}>${l}</option>`).join('')}
-      </select>
-    </label>
-    <label class="fl">Deskripsi singkat<input class="in" id="f_d" value="${esc(m.desc)}"></label>
-    <div class="two">
-      <label class="fl">Harga (Rp)<input class="in" id="f_p" type="number" step="500" min="0" value="${m.price}"></label>
-      <label class="fl">Diskon
-        <select class="in" id="f_o">
-          ${[0, 10, 15, 20, 30, 50].map((p) => `<option value="${p}"${m.promo === p ? ' selected' : ''}>${p}%</option>`).join('')}
-        </select>
-      </label>
-    </div>
-    <label class="chk"><input type="checkbox" id="f_b" ${m.best ? 'checked' : ''}>Tandai Best Seller</label>
-    <label class="chk"><input type="checkbox" id="f_s" ${m.sold ? 'checked' : ''}>Habis / Sold out</label>
-    <button class="cta" data-go="saveitem">Simpan menu</button>
-    ${nw ? '' : `<button class="cta alt" data-del="item|${id}">Hapus menu</button>`}`,
-    'edit'
-  );
+.sr input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 11px 0;
+  min-width: 0;
 }
 
-function saveItem() {
-  const nm = $('#f_n').value.trim();
-  if (!nm) {
-    $('#f_n').focus();
-    $('#f_n').style.borderColor = 'var(--acc)';
-    return;
-  }
-
-  let id = S.ed.id;
-  const { id: _, ...cur } = S.opts[id] || {};
-  const d = {
-    ...cur,
-    name: nm,
-    cat: $('#f_c').value,
-    desc: $('#f_d').value.trim(),
-    price: Math.max(0, +$('#f_p').value || 0),
-    promo: +$('#f_o').value,
-    best: $('#f_b').checked,
-    sold: $('#f_s').checked,
-    img: S.ed.img || ''
-  };
-
-  if (id === 'new') {
-    id = 'c' + Date.now().toString(36);
-    d.custom = true;
-    d.ts = Date.now();
-  }
-  store.set('menuopts', id, d);
-  close();
+.sr svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: 2;
 }
 
-function posSheet() {
-  open(
-    `<h2>Pesanan baru (kasir)</h2>
-    <div class="two">
-      <label class="fl">Meja<select class="in" id="p_t">${tOpts(1)}</select></label>
-      <label class="fl">Pembayaran
-        <select class="in" id="p_m">
-          <option value="Tunai|1">Tunai · lunas</option>
-          <option value="QRIS|1">QRIS · lunas</option>
-          <option value="Kasir|0">Belum bayar</option>
-        </select>
-      </label>
-    </div>
-    ${ITEMS.filter((m) => !m.sold)
-      .map(
-        (m) => `
-          <div class="line">
-            <div class="n">${esc(m.name)}<small>${IDR(price(m))}</small></div>
-            <div class="q" style="background:var(--soft)">
-              <button data-pq="${m.id}|-1">−</button>
-              <span id="pq_${m.id}">0</span>
-              <button data-pq="${m.id}|1">+</button>
-            </div>
-          </div>`
-      )
-      .join('')}
-    <input class="in" id="p_n" placeholder="Catatan (opsional)">
-    <div class="sum t"><span>Total + pajak 10%</span><span id="pt">Rp0</span></div>
-    <button class="cta" data-go="savepos">Simpan pesanan</button>`,
-    'pos'
-  );
+.fb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
 }
 
-const posSub = () => Object.entries(S.pos.c).reduce((a, [id, q]) => a + q * price(opt(id)), 0);
-
-function savePos() {
-  const L = Object.entries(S.pos.c)
-    .filter(([, q]) => q > 0)
-    .map(([id, q]) => {
-      const m = opt(id);
-      return { id, n: m.name, q, p: price(m) };
-    });
-
-  if (!L.length) {
-    $('#pt').style.color = 'var(--acc)';
-    return;
-  }
-
-  const [method, pd] = $('#p_m').value.split('|');
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  store.set('orders', id, {
-    code: 'K' + Math.floor(100 + Math.random() * 900),
-    table: $('#p_t').value,
-    items: L,
-    total: Math.round(posSub() * 1.1),
-    method,
-    paid: pd === '1',
-    status: 'menunggu',
-    note: $('#p_n').value.trim(),
-    ts: Date.now(),
-    pos: true
-  });
-  S.tab = 'orders';
-  close();
+.fb svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-function saveCfg(e) {
-  store.set('menuopts', '_cfg', {
-    name: $('#c_n').value.trim() || 'Sudut Kecil',
-    tables: Math.max(1, Math.min(99, +$('#c_t').value || 20)),
-    logo: safeImg(S.cfgLogo !== undefined ? S.cfgLogo : CFG().logo || '')
-  });
-  S.cfgLogo = undefined;
-  e.textContent = 'Tersimpan ✓';
+.pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 14px 18px 6px;
+  margin: 0 -18px;
+}
+
+.pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  flex: none;
+  background: var(--soft);
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 12.5px;
+  transition: 0.25s;
+}
+
+.pill.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+select.pill {
+  border: 0;
+  font-family: inherit;
+  color: var(--ink);
+  appearance: auto;
+}
+
+.promo {
+  margin-top: 12px;
+  border-radius: var(--r);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.promo b {
+  display: block;
+  font-size: 14px;
+}
+
+.promo span {
+  color: #bbb;
+  font-size: 12.5px;
+}
+
+.promo button {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 9px 16px;
+  font-weight: 700;
+  flex: none;
 }
 
 /* ==========================================================================
-   APP CONTROLLER, EVENTS & PIN AUTH
+   4. MENU SECTIONS & CARDS
    ========================================================================== */
-function refresh() {
-  const lg = safeImg(CFG().logo);
-  document.querySelectorAll('.logo i').forEach((e) => {
-    e.innerHTML = lg ? `<img src="${lg}" alt="">` : '☕';
-    e.classList.toggle('img', !!lg);
-  });
+.sec {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 14px 0 4px;
+  font-weight: 800;
+  font-size: 15px;
+}
 
-  $('#cust').hidden = S.owner;
-  $('#owner').hidden = !S.owner;
+.sec small {
+  font-weight: 500;
+  color: var(--mut);
+}
 
-  if (S.owner) {
-    const a = document.activeElement;
-    if (!(a && a.closest && a.closest('#ownBody') && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) {
-      ownerView();
-    }
-  } else {
-    pills();
-    promoBox();
-    grid();
-    $('#cname').textContent = CFG().name || 'Sudut Kecil';
+.sub {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--mut);
+  margin: 14px 0 0;
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.lgg {
+  grid-template-columns: 1fr;
+}
+
+.ptg {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (min-width: 700px) {
+  .lgg {
+    grid-template-columns: 1fr 1fr;
   }
-
-  nav();
-
-  if ($('#sheet').classList.contains('on')) {
-    if (S.mode === 'status') statusSheet();
-    else if (S.mode === 'done') {
-      const o = S.orders.find((x) => x.id === S.last);
-      if (o && $('#dmsg')) {
-        $('#dmsg').textContent = stMsg(o.status);
-        $('#dtr').innerHTML = track(o);
-      }
-    } else if (S.mode === 'cart' && !$('#note')) {
-      cartSheet();
-    }
+  .ptg {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-function add(id, d) {
-  if (opt(id).sold) return;
-  const m = ITEMS.find((x) => x.id === id);
-  S.cart[id] = Math.max(0, (S.cart[id] || 0) + d);
-  if (d > 0 && !S.cust[id] && CUS[m.cat]) {
-    S.cust[id] = CUS[m.cat].map((c) => c[1][c[2]]).join(', ');
-  }
-  refresh();
-  nav(d > 0);
-  if (S.mode === 'cart' && $('#note')) {
-    S.note = $('#note').value;
-    cartSheet();
+/* Long Card (Featured / Best Seller / Promo) */
+.card {
+  border-radius: var(--r);
+  padding: 16px 8px 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 136px;
+  cursor: pointer;
+  position: relative;
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 45ms);
+  transition: transform 0.2s;
+}
+
+.card:active {
+  transform: scale(0.985);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
-function pinModal() {
-  if (window.sk && window.sk.isOwner()) { enterOwner(); return; }
-  const live = !!window.sk;
-  $('#modal').innerHTML = `
-    <div class="dlg" id="dlg">
-      <h2 style="margin:0 0 4px">Mode Pemilik</h2>
-      <p class="mut" style="margin:0 0 6px">${live ? 'Masuk dengan akun pemilik.' : 'Masukkan PIN untuk membuka dashboard kasir.'}</p>
-      ${live ? '<input class="in" id="em" type="email" placeholder="Email" autocomplete="username" style="letter-spacing:0;font-size:14px;text-align:left">' : ''}
-      <input class="in" id="pin" type="password" ${live ? 'placeholder="Kata sandi" autocomplete="current-password" style="letter-spacing:0;font-size:14px;text-align:left"' : 'inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"'}>
-      <p class="demo" id="lerr" style="color:#c62828">${live ? '' : 'Demo: PIN default adalah 1234'}</p>
-      <button class="cta" id="pinGo">Masuk</button>
-      <button class="cta alt" id="pinX">Batal</button>
-    </div>`;
-  $('#modal').classList.add('on');
-  setTimeout(() => ($('#em') || $('#pin')).focus(), 50);
+.card.sold {
+  opacity: 0.6;
 }
 
-function enterOwner() {
-  S.owner = true;
-  close();
-  $('#modal').classList.remove('on');
-  refresh();
-  scrollTo(0, 0);
+.tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-self: stretch;
+  justify-content: center;
 }
 
-function toCust() {
-  S.owner = false;
-  refresh();
-  scrollTo(0, 0);
+.tx .sb {
+  font-size: 11.5px;
+  color: #6b6258;
 }
 
-function shakeDlg() {
-  const d = $('#dlg');
-  d.classList.remove('err');
-  void d.offsetWidth;
-  d.classList.add('err');
+.tx h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-async function tryPin() {
-  if (!window.sk) {
-    if ($('#pin').value === '1234') enterOwner();
-    else { shakeDlg(); $('#pin').value = ''; }
-    return;
-  }
-  const b = $('#pinGo');
-  b.disabled = true;
-  b.textContent = 'Memproses…';
-  try {
-    await window.sk.login($('#em').value.trim(), $('#pin').value);
-    enterOwner();
-  } catch (e) {
-    b.disabled = false;
-    b.textContent = 'Masuk';
-    $('#lerr').textContent = 'Email atau kata sandi salah, atau bukan akun pemilik.';
-    $('#pin').value = '';
-    shakeDlg();
+.tx .pr {
+  font-weight: 700;
+  margin: 6px 0 8px;
+}
+
+.tx .pr s {
+  color: #9a9086;
+  font-weight: 500;
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+.bd {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.tg {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 7px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.tg.d {
+  background: #1fa463;
+  color: #fff;
+}
+
+.tg.b {
+  background: #ffd34d;
+  color: #4a3300;
+}
+
+.go {
+  align-self: flex-start;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 99px;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.go:disabled {
+  background: #bbb;
+}
+
+/* Quantity Stepper */
+.q {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 99px;
+  padding: 3px;
+}
+
+.q button {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.q span {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.q.mini button {
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+}
+
+.q.mini span {
+  min-width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+/* Plate & Dish Visuals */
+.vis {
+  position: relative;
+  margin-top: 14px;
+  width: 112px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.plate {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 55%, #f1ece4 100%);
+  box-shadow: 0 18px 26px -8px rgba(60, 40, 20, 0.28),
+              inset 0 0 0 7px #fff,
+              inset 0 0 0 8px #eee6da;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  animation: float 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes float {
+  50% {
+    transform: rotate(-3deg) translateY(-6px);
   }
 }
 
-/* Secret 5x Tap on Logo */
-let taps = 0;
-let tapT;
-$('#logo').onclick = () => {
-  taps++;
-  clearTimeout(tapT);
-  tapT = setTimeout(() => (taps = 0), 1800);
-  if (taps >= 5) {
-    taps = 0;
-    pinModal();
+.plate svg {
+  width: 58%;
+  color: #3a2a1a;
+  opacity: 0.82;
+}
+
+.plate.ph {
+  padding: 9px;
+}
+
+.plate.ph img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Portrait Card (Regular Grid) */
+.card.pt {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 12px 10px 10px;
+  min-height: 0;
+  text-align: center;
+  border-radius: 20px;
+}
+
+.pt h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  min-height: 30px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pt .fv {
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+}
+
+.pt .fv svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pvis {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 8px 0 6px;
+}
+
+.pt .plate {
+  width: 92px;
+  height: 92px;
+}
+
+.soldtag {
+  position: absolute;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.pf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+}
+
+.pp2 {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pl {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s;
+}
+
+.pl:active {
+  transform: scale(0.9);
+}
+
+/* Favorite Heart Button */
+.fv {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.fv svg,
+.hrt svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.fv.on svg,
+.hrt.on svg {
+  fill: var(--acc);
+  stroke: var(--acc);
+}
+
+.on.pop svg {
+  animation: pop 0.45s;
+}
+
+@keyframes pop {
+  40% { transform: scale(1.5); }
+  70% { transform: scale(0.9); }
+}
+
+.empty {
+  text-align: center;
+  color: var(--mut);
+  padding: 50px 0;
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   5. BOTTOM SHEET & MODALS
+   ========================================================================== */
+#scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 14, 8, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+  z-index: 20;
+}
+
+#scrim.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 720px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 30px 30px 0 0;
+  z-index: 21;
+  transform: translateY(105%);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+  max-height: 92%;
+  overflow: auto;
+  padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+}
+
+#sheet.on {
+  transform: none;
+}
+
+.grab {
+  width: 42px;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--line);
+  margin: -6px auto 14px;
+}
+
+#sheet h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Product Detail View inside Sheet */
+.det {
+  margin: -18px -20px 0;
+  padding: 18px 20px 70px;
+  background: linear-gradient(180deg, #fce8d5, #fff);
+  text-align: center;
+  position: relative;
+}
+
+.det .plate {
+  width: 150px;
+  height: 150px;
+  margin: 6px auto 0;
+}
+
+.back {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+}
+
+.dbody {
+  background: #fff;
+  margin: -48px -20px 0;
+  border-radius: 30px 30px 0 0;
+  padding: 22px 20px 0;
+  position: relative;
+}
+
+.dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.stars {
+  color: #f5a623;
+  letter-spacing: 1px;
+}
+
+.pr2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pr2 s {
+  color: #b0b0b0;
+  font-weight: 500;
+  font-size: 15px;
+  margin-left: 6px;
+}
+
+.hrt {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+}
+
+.opt {
+  margin: 14px 0 0;
+}
+
+.opt b {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.opt div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Primary & Secondary CTAs */
+.cta {
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 99px;
+  padding: 14px;
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-top: 16px;
+  transition: transform 0.15s;
+}
+
+.cta:active {
+  transform: scale(0.98);
+}
+
+.cta.alt {
+  background: var(--soft);
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.cta.s {
+  padding: 10px;
+  font-size: 12.5px;
+  margin: 0 0 6px;
+}
+
+/* Cart, Checkout, QRIS & Order Tracking */
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: center;
+}
+
+.line .n {
+  flex: 1;
+  font-weight: 600;
+}
+
+.line small {
+  color: var(--mut);
+  display: block;
+  font-weight: 400;
+}
+
+.line .q {
+  background: var(--soft);
+}
+
+.sum {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  color: var(--mut);
+}
+
+.sum.t {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 18px;
+  padding-top: 10px;
+}
+
+textarea,
+.in {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font: inherit;
+  margin-top: 12px;
+  color: var(--ink);
+}
+
+.pm {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.pm button {
+  text-align: left;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.pm button.on {
+  border-color: var(--ink);
+  background: var(--cream);
+}
+
+.pm i {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.qr {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  margin: 10px auto;
+  width: min(230px, 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.qr::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--acc);
+  box-shadow: 0 0 12px var(--acc);
+  animation: scan 2.2s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%, 100% { top: 8%; }
+  50% { top: 90%; }
+}
+
+.center {
+  text-align: center;
+}
+
+.mut {
+  color: var(--mut);
+}
+
+.demo {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+svg.ck {
+  width: 96px;
+  height: 96px;
+  display: block;
+  margin: 6px auto;
+}
+
+.ck circle {
+  fill: none;
+  stroke: #2f9e6a;
+  stroke-width: 4;
+  stroke-dasharray: 252;
+  stroke-dashoffset: 252;
+  animation: dr 0.7s 0.1s forwards;
+}
+
+.ck path {
+  fill: none;
+  stroke: #2f9e6a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: dr 0.4s 0.7s forwards;
+}
+
+@keyframes dr {
+  to { stroke-dashoffset: 0; }
+}
+
+.code {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  animation: rise 0.6s 0.9s both;
+}
+
+.conf {
+  position: fixed;
+  left: 50%;
+  top: 32%;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 30;
+  animation: fly 1.3s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes fly {
+  to {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    opacity: 0;
   }
-};
+}
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && $('#pin') && $('#modal').classList.contains('on')) tryPin();
-});
+.track {
+  display: flex;
+  margin: 18px 0 6px;
+}
 
-document.addEventListener('click', (e) => {
-  const t = e.target.closest('button, article[data-d], #scrim');
-  if (!t) return;
-  const D = t.dataset;
+.st {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mut);
+  position: relative;
+}
 
-  if (t.id === 'scrim') { close(); return; }
-  if (t.id === 'pinGo') return tryPin();
-  if (t.id === 'pinX') { $('#modal').classList.remove('on'); return; }
-  if (t.id === 'toCust') { toCust(); return; }
-  if (t.id === 'bell') { statusSheet(); return; }
-  if (t.id === 'bcart') { cartSheet(); return; }
-  if (t.id === 'bfav') {
-    S.cat = S.cat === 'fav' ? 'all' : 'fav';
-    refresh();
-    scrollTo({ top: 200, behavior: 'smooth' });
-    return;
+.st::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 1;
+  transition: 0.4s;
+}
+
+.st::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+}
+
+.st:first-child::after {
+  display: none;
+}
+
+.st.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.st.on::before {
+  background: var(--ink);
+  border-color: var(--ink);
+  animation: pop 0.5s;
+}
+
+.st.on::after {
+  background: var(--ink);
+}
+
+.oc {
+  background: var(--cream);
+  border-radius: 22px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.oc .h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #fff;
+}
+
+.badge.menunggu {
+  background: var(--acc);
+  color: #fff;
+}
+
+.badge.diproses {
+  background: #f5c04a;
+}
+
+.badge.selesai {
+  background: #2f9e6a;
+  color: #fff;
+}
+
+/* ==========================================================================
+   6. OWNER / CASHIER DASHBOARD & PIN MODAL
+   ========================================================================== */
+.ownbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stats div {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.stats b {
+  font-size: 15px;
+  display: block;
+  font-weight: 600;
+}
+
+.stats small {
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.ord {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c, #ccc);
+  border-radius: 14px;
+  padding: 11px 12px;
+  margin-top: 8px;
+}
+
+.ord .h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ord .h b {
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+.st-menunggu { --c: #ff5a2b; }
+.st-diproses { --c: #f5b932; }
+.st-selesai { --c: #2f9e6a; }
+
+.oi {
+  font-size: 12.5px;
+  margin: 5px 0;
+  line-height: 1.4;
+}
+
+.om {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.om b {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.pay {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.pay.ok {
+  background: #dff3e8;
+  color: #17794a;
+}
+
+.pay.no {
+  background: #fde8e7;
+  color: #c62828;
+}
+
+.ac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sm {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  margin: 6px 6px 0 0;
+}
+
+.ac .sm {
+  margin: 0;
+}
+
+.sm.o {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.sm.am {
+  background: #f5b932;
+  color: #3d2c00;
+}
+
+.sm.gr {
+  background: #1fa463;
+  color: #fff;
+}
+
+.sm.og {
+  background: #fff;
+  color: #17794a;
+  border: 1px solid #1fa463;
+}
+
+.sm.rd {
+  background: #fde8e7;
+  color: #c62828;
+  margin-left: auto;
+}
+
+.mrow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: 14px 0;
+  border-bottom: 1px dashed #ddd;
+  align-items: center;
+}
+
+.mrow .ctl {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mrow label {
+  font-size: 12px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.mrow select,
+.mrow input[type=number] {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px 7px;
+  font: inherit;
+  font-size: 12px;
+  width: auto;
+}
+
+.mrow input[type=number] {
+  width: 84px;
+}
+
+.mr {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.th {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #3a2a1a;
+}
+
+.th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.th svg {
+  width: 56%;
+}
+
+.th.big {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 10px;
+  font-size: 44px;
+}
+
+.fl {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 10px;
+  color: var(--mut);
+}
+
+.fl .in {
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.chk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+/* PIN Modal */
+#modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  z-index: 40;
+  background: rgba(20, 14, 8, 0.5);
+  padding: 20px;
+}
+
+#modal.on {
+  display: grid;
+}
+
+.dlg {
+  background: #fff;
+  border-radius: 28px;
+  padding: 24px;
+  width: min(340px, 100%);
+  text-align: center;
+  animation: rise 0.35s both;
+}
+
+.dlg input {
+  text-align: center;
+  font-size: 26px;
+  letter-spacing: 0.5em;
+  font-weight: 700;
+}
+
+.dlg.err {
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
   }
-  if (t.id === 'fbtn') { filterSheet(); return; }
+}
 
-  if (D.c) {
-    S.cat = D.c;
-    refresh();
-  } else if (D.f) {
-    e.stopPropagation();
-    const i = S.favs.indexOf(D.f);
-    i < 0 ? S.favs.push(D.f) : S.favs.splice(i, 1);
-    LS.set('sk_favs', S.favs);
-    refresh();
-    if (S.mode === 'det') detSheet();
-    else {
-      const b = document.querySelector(`[data-f="${D.f}"]`);
-      b && b.classList.add('pop');
-    }
-  } else if (D.p) {
-    add(D.p, 1);
-  } else if (D.m) {
-    add(D.m, -1);
-  } else if (D.dq) {
-    S.det.q = Math.max(1, S.det.q + +D.dq);
-    detSheet();
-  } else if (D.sel) {
-    const [g, v] = D.sel.split('|');
-    S.det.sel[+g] = +v;
-    detSheet();
-  } else if (D.go === 'addd') {
-    const m = ITEMS.find((x) => x.id === S.det.id);
-    S.cart[m.id] = (S.cart[m.id] || 0) + S.det.q;
-    S.cust[m.id] = CUS[m.cat].map((c, g) => c[1][S.det.sel[g]]).join(', ');
-    close();
-    refresh();
-    nav(true);
-  } else if (D.go === 'pay') {
-    S.note = ($('#note') || {}).value || '';
-    paySheet();
-  } else if (D.go === 'cart') {
-    cartSheet();
-  } else if (D.go === 'confirm') {
-    confirmPay();
-  } else if (D.go === 'close') {
-    close();
-  } else if (D.pm) {
-    S.pay = D.pm;
-    paySheet();
-  } else if (D.w) {
-    S.wallet = D.w;
-    paySheet();
-  } else if (D.sort !== undefined) {
-    S.sort = D.sort;
-    refresh();
-    filterSheet();
-  } else if (D.av) {
-    S.avail = D.av === '1';
-    refresh();
-    filterSheet();
-  } else if (D.t) {
-    S.tab = D.t;
-    ownerView();
-  } else if (D.st) {
-    const [id, s] = D.st.split('|');
-    const { id: _, ...r } = S.orders.find((x) => x.id === id);
-    store.set('orders', id, { ...r, status: s });
-  } else if (D.paid) {
-    const { id: _, ...r } = S.orders.find((x) => x.id === D.paid);
-    store.set('orders', D.paid, { ...r, paid: true });
-  } else if (D.pos) {
-    S.pos = { c: {} };
-    posSheet();
-  } else if (D.pq) {
-    const [id, d] = D.pq.split('|');
-    S.pos.c[id] = Math.max(0, (S.pos.c[id] || 0) + +d);
-    $('#pq_' + id).textContent = S.pos.c[id];
-    $('#pt').textContent = IDR(posSub() * 1.1);
-    $('#pt').style.color = '';
-  } else if (D.edit) {
-    editSheet(D.edit);
-  } else if (D.rmlogo) {
-    S.cfgLogo = '';
-    $('#lprev').textContent = '☕';
-  } else if (D.rmimg) {
-    S.ed.img = '';
-    $('#prev').innerHTML = thumb({ cat: $('#f_c').value, img: '' });
-  } else if (D.go === 'saveitem') {
-    saveItem();
-  } else if (D.go === 'savepos') {
-    savePos();
-  } else if (D.go === 'savecfg') {
-    saveCfg(t);
-  } else if (D.del) {
-    if (!t.dataset.sure) {
-      t.dataset.sure = 1;
-      t.textContent = 'Yakin? Ketuk lagi';
-      return;
-    }
-    const [k, id] = D.del.split('|');
-    if (k === 'orders') {
-      store.del('orders', id);
-    } else {
-      const { id: _, ...cur } = S.opts[id] || {};
-      store.set('menuopts', id, { ...cur, hidden: true });
-      close();
-    }
-  } else if (D.d) {
-    const m = ITEMS.find((x) => x.id === D.d);
-    S.det = { id: D.d, q: 1, sel: (CUS[m.cat] || []).map((c) => c[2]) };
-    detSheet();
-  }
-});
 
-document.addEventListener('change', (e) => {
-  const D = e.target.dataset;
-  if (D.tbl) {
-    S.table = e.target.value;
-    LS.set('sk_table', S.table);
-    nav();
-    return;
-  }
-  if (e.target.id === 'flogo' && e.target.files[0]) {
-    readImg(e.target.files[0], 160, 'image/png')
-      .then((d) => {
-        S.cfgLogo = d;
-        $('#lprev').innerHTML = `<img src="${d}" alt="">`;
-      })
-      .catch(() => {});
-    return;
-  }
-  if (e.target.id === 'fimg' && e.target.files[0]) {
-    readImg(e.target.files[0])
-      .then((d) => {
-        S.ed.img = d;
-        $('#prev').innerHTML = `<img src="${d}" alt="">`;
-      })
-      .catch(() => {});
-    return;
-  }
-  if (D.ob || D.os || D.op || D.opr) e.target.blur();
-  if (D.ob) saveOpt(D.ob, { best: e.target.checked });
-  if (D.os) saveOpt(D.os, { sold: e.target.checked });
-  if (D.op) saveOpt(D.op, { promo: +e.target.value });
-  if (D.opr) saveOpt(D.opr, { price: Math.max(0, +e.target.value || 0) });
-});
+/* Toast notifikasi */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:60;max-width:90%;text-align:center;animation:tin .3s both}
+@keyframes tin{from{opacity:0}}
 
-$('#q').oninput = (e) => {
-  S.q = e.target.value.trim().toLowerCase();
-  grid();
-};
 
-addEventListener('scroll', () => $('#hd').classList.toggle('sc', scrollY > 20), { passive: true });
+/* ==========================================================================
+   REVISI: tracker status, detail menu, dashboard, responsif
+   ========================================================================== */
 
-/* --- Initial Boot --- */
-rebuild();
-refresh();
+/* --- Tracker status pesanan (motion) --- */
+.trk{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 8px}
+.trk .rail{position:absolute;top:16px;left:16.66%;right:16.66%;height:4px;border-radius:9px;background:var(--line)}
+.trk .fill{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:9px;background:linear-gradient(90deg,#1fa463,#4fd193);animation:grow 1s cubic-bezier(.3,.9,.3,1) both}
+@keyframes grow{from{width:0}}
+.tk{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--mut);font-weight:500}
+.tk .dot{position:relative;width:36px;height:36px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);transition:.4s}
+.tk .dot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tk.done .dot{background:#1fa463;border-color:#1fa463;color:#fff;animation:pop .55s}
+.tk.now .dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.tk.now .dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ink);animation:ring 1.7s ease-out infinite}
+.tk.now svg{animation:wig 1.7s ease-in-out infinite}
+.tk.now,.tk.done{color:var(--ink);font-weight:700}
+@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.7);opacity:0}}
+@keyframes wig{50%{transform:rotate(-12deg) scale(1.1)}}
 
-/* --- Backend hook: dipanggil oleh firebase-init.js setelah Firebase siap --- */
-window.connectBackend = (adapter) => {
-  S.db = adapter;
-  S.demo = false;
-  store.watch('menuopts');
-  store.watch('orders');
-  refresh();
-};
+/* --- Detail menu: header peach menutup garis putih atas --- */
+#sheet.flush{padding-top:0}
+#sheet.flush .det{margin:0 -20px;padding:64px 20px 64px;border-radius:0}
+.det .back{top:16px;left:16px}
+
+/* --- Dashboard pemilik --- */
+.ohero{margin-top:calc(14px + env(safe-area-inset-top,0px));border-radius:26px;padding:16px 18px 18px;color:#fff;position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,rgba(255,154,60,.35) 0,transparent 55%),linear-gradient(135deg,#141414,#2a1f17)}
+.ohero::after{content:"";position:absolute;right:-34px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,211,77,.1)}
+.ohero-top,.ohero h1,.ohero-meta{position:relative;z-index:1}
+.ohero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ohero .logo{color:#fff}.ohero .logo i{background:#fff;color:var(--ink)}
+.ohero h1{color:#fff;font-size:22px;margin:16px 0 6px}.ohero h1 b{color:#ffd34d;display:inline;font-weight:700}
+.ohero-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:#d9cbbd}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:99px;font-weight:600;color:#fff}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#46d28f;animation:blink 1.6s infinite}
+.live.demo::before{background:#f5b932}
+@keyframes blink{50%{opacity:.3;transform:scale(.7)}}
+.swbtn{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:8px 14px 8px 11px;font-weight:700;font-size:12px;color:#2b1d00;background:linear-gradient(135deg,#ffe08a,#ffb347);box-shadow:0 6px 16px rgba(255,170,60,.35);transition:transform .2s,box-shadow .2s}
+.swbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.swbtn:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(255,170,60,.45)}
+.swbtn:active{transform:scale(.96)}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpi{display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px;min-width:0;animation:rise .5s both}
+.kpi:nth-child(1){background:#e6f4ec}.kpi:nth-child(2){background:#fdeedd;animation-delay:.06s}.kpi:nth-child(3){background:#fff3cf;animation-delay:.12s}
+.kpi div{min-width:0}
+.kpi .si{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#fff;flex:none}
+.kpi .si svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi b{display:block;font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi small{color:#6b6258;font-size:11px}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){grid-column:1/-1}}
+
+.seg{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;margin:14px 0 4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{border-radius:99px;padding:8px 16px;font-weight:600;font-size:12.5px;color:#6e6e6e;display:inline-flex;align-items:center;gap:6px;transition:.25s;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#fff}
+.seg em{font-style:normal;font-size:10.5px;background:var(--acc);color:#fff;border-radius:99px;padding:1px 7px;font-weight:700}
+
+.otool{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.ofil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.fch{flex:none;display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;transition:.2s}
+.fch em{font-style:normal;background:var(--soft);border-radius:99px;padding:0 7px;font-size:11px}
+.fch.on{background:var(--ink);color:#fff;border-color:var(--ink)}.fch.on em{background:rgba(255,255,255,.2)}
+.newbtn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;transition:transform .15s}
+.newbtn.wide{width:100%;justify-content:center;margin:10px 0 2px;padding:10px}
+.newbtn:active{transform:scale(.97)}
+.olist,.mlist{display:grid;gap:10px;margin-top:8px}
+.olist .ord{margin-top:0;animation:rise .4s both;transition:transform .2s,box-shadow .2s}
+.olist .ord:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.mlist .mrow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.badge.menunggu{animation:pulseb 1.8s ease-in-out infinite}
+@keyframes pulseb{50%{box-shadow:0 0 0 5px rgba(255,90,43,.18)}}
+
+/* --- Responsif: HP, tablet, laptop --- */
+.wrap{max-width:1180px}
+#sheet{max-height:92vh;max-height:92dvh}
+@media(min-width:600px){
+  .wrap{padding-left:24px;padding-right:24px}
+  .lgg{grid-template-columns:1fr 1fr}
+  .ptg{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:768px){
+  h1{font-size:30px}
+  .sr{max-width:560px}
+  .pills{flex-wrap:wrap;margin:0;padding:14px 0 6px}
+  .plate{width:112px;height:112px}.vis{width:124px}
+  .tx h3{font-size:16px}
+  .pt .plate{width:108px;height:108px}.pt h3{font-size:14px;min-height:34px}
+  .pl{width:34px;height:34px}
+  .ohero{padding:20px 24px 22px}.ohero h1{font-size:26px}
+  /* sheet jadi dialog di tengah layar */
+  #sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(540px,92vw);max-width:none;margin:0;border-radius:28px;opacity:0;pointer-events:none;padding-bottom:22px;transform:translate(-50%,-44%) scale(.96);transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .25s}
+  #sheet.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .grab{display:none}
+}
+@media(min-width:900px){
+  .ptg{grid-template-columns:repeat(4,1fr)}
+  .olist,.mlist{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1000px){
+  .wrap{padding-left:32px;padding-right:32px}
+  .lgg{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1200px){
+  .ptg{grid-template-columns:repeat(5,1fr)}
+  .olist{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:360px){
+  .wrap{padding-left:14px;padding-right:14px}
+  h1{font-size:22px}
+  .ptg{gap:8px}
+}
+
+/* Perapian header dashboard */
+.swbtn{white-space:nowrap;flex:none}
+.ohero .logo span,.ohero .logo b{white-space:nowrap}
+@media(max-width:380px){.swbtn{padding:8px 11px}.swbtn svg{display:none}}
