@@ -1466,6 +1466,126 @@ svg.ck {
     transition-duration: 0.01ms !important;
   }
 }
+
+
 /* Toast notifikasi */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:60;max-width:90%;text-align:center;animation:tin .3s both}
 @keyframes tin{from{opacity:0}}
+
+
+/* ==========================================================================
+   REVISI: tracker status, detail menu, dashboard, responsif
+   ========================================================================== */
+
+/* --- Tracker status pesanan (motion) --- */
+.trk{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 8px}
+.trk .rail{position:absolute;top:16px;left:16.66%;right:16.66%;height:4px;border-radius:9px;background:var(--line)}
+.trk .fill{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:9px;background:linear-gradient(90deg,#1fa463,#4fd193);animation:grow 1s cubic-bezier(.3,.9,.3,1) both}
+@keyframes grow{from{width:0}}
+.tk{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--mut);font-weight:500}
+.tk .dot{position:relative;width:36px;height:36px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);transition:.4s}
+.tk .dot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tk.done .dot{background:#1fa463;border-color:#1fa463;color:#fff;animation:pop .55s}
+.tk.now .dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.tk.now .dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ink);animation:ring 1.7s ease-out infinite}
+.tk.now svg{animation:wig 1.7s ease-in-out infinite}
+.tk.now,.tk.done{color:var(--ink);font-weight:700}
+@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.7);opacity:0}}
+@keyframes wig{50%{transform:rotate(-12deg) scale(1.1)}}
+
+/* --- Detail menu: header peach menutup garis putih atas --- */
+#sheet.flush{padding-top:0}
+#sheet.flush .det{margin:0 -20px;padding:64px 20px 64px;border-radius:0}
+.det .back{top:16px;left:16px}
+
+/* --- Dashboard pemilik --- */
+.ohero{margin-top:calc(14px + env(safe-area-inset-top,0px));border-radius:26px;padding:16px 18px 18px;color:#fff;position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,rgba(255,154,60,.35) 0,transparent 55%),linear-gradient(135deg,#141414,#2a1f17)}
+.ohero::after{content:"";position:absolute;right:-34px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,211,77,.1)}
+.ohero-top,.ohero h1,.ohero-meta{position:relative;z-index:1}
+.ohero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ohero .logo{color:#fff}.ohero .logo i{background:#fff;color:var(--ink)}
+.ohero h1{color:#fff;font-size:22px;margin:16px 0 6px}.ohero h1 b{color:#ffd34d;display:inline;font-weight:700}
+.ohero-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:#d9cbbd}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:99px;font-weight:600;color:#fff}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#46d28f;animation:blink 1.6s infinite}
+.live.demo::before{background:#f5b932}
+@keyframes blink{50%{opacity:.3;transform:scale(.7)}}
+.swbtn{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:8px 14px 8px 11px;font-weight:700;font-size:12px;color:#2b1d00;background:linear-gradient(135deg,#ffe08a,#ffb347);box-shadow:0 6px 16px rgba(255,170,60,.35);transition:transform .2s,box-shadow .2s}
+.swbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.swbtn:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(255,170,60,.45)}
+.swbtn:active{transform:scale(.96)}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpi{display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px;min-width:0;animation:rise .5s both}
+.kpi:nth-child(1){background:#e6f4ec}.kpi:nth-child(2){background:#fdeedd;animation-delay:.06s}.kpi:nth-child(3){background:#fff3cf;animation-delay:.12s}
+.kpi div{min-width:0}
+.kpi .si{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#fff;flex:none}
+.kpi .si svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi b{display:block;font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi small{color:#6b6258;font-size:11px}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){grid-column:1/-1}}
+
+.seg{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;margin:14px 0 4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{border-radius:99px;padding:8px 16px;font-weight:600;font-size:12.5px;color:#6e6e6e;display:inline-flex;align-items:center;gap:6px;transition:.25s;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#fff}
+.seg em{font-style:normal;font-size:10.5px;background:var(--acc);color:#fff;border-radius:99px;padding:1px 7px;font-weight:700}
+
+.otool{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.ofil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.fch{flex:none;display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;transition:.2s}
+.fch em{font-style:normal;background:var(--soft);border-radius:99px;padding:0 7px;font-size:11px}
+.fch.on{background:var(--ink);color:#fff;border-color:var(--ink)}.fch.on em{background:rgba(255,255,255,.2)}
+.newbtn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;transition:transform .15s}
+.newbtn.wide{width:100%;justify-content:center;margin:10px 0 2px;padding:10px}
+.newbtn:active{transform:scale(.97)}
+.olist,.mlist{display:grid;gap:10px;margin-top:8px}
+.olist .ord{margin-top:0;animation:rise .4s both;transition:transform .2s,box-shadow .2s}
+.olist .ord:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.mlist .mrow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.badge.menunggu{animation:pulseb 1.8s ease-in-out infinite}
+@keyframes pulseb{50%{box-shadow:0 0 0 5px rgba(255,90,43,.18)}}
+
+/* --- Responsif: HP, tablet, laptop --- */
+.wrap{max-width:1180px}
+#sheet{max-height:92vh;max-height:92dvh}
+@media(min-width:600px){
+  .wrap{padding-left:24px;padding-right:24px}
+  .lgg{grid-template-columns:1fr 1fr}
+  .ptg{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:768px){
+  h1{font-size:30px}
+  .sr{max-width:560px}
+  .pills{flex-wrap:wrap;margin:0;padding:14px 0 6px}
+  .plate{width:112px;height:112px}.vis{width:124px}
+  .tx h3{font-size:16px}
+  .pt .plate{width:108px;height:108px}.pt h3{font-size:14px;min-height:34px}
+  .pl{width:34px;height:34px}
+  .ohero{padding:20px 24px 22px}.ohero h1{font-size:26px}
+  /* sheet jadi dialog di tengah layar */
+  #sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(540px,92vw);max-width:none;margin:0;border-radius:28px;opacity:0;pointer-events:none;padding-bottom:22px;transform:translate(-50%,-44%) scale(.96);transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .25s}
+  #sheet.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .grab{display:none}
+}
+@media(min-width:900px){
+  .ptg{grid-template-columns:repeat(4,1fr)}
+  .olist,.mlist{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1000px){
+  .wrap{padding-left:32px;padding-right:32px}
+  .lgg{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1200px){
+  .ptg{grid-template-columns:repeat(5,1fr)}
+  .olist{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:360px){
+  .wrap{padding-left:14px;padding-right:14px}
+  h1{font-size:22px}
+  .ptg{gap:8px}
+}
+
+/* Perapian header dashboard */
+.swbtn{white-space:nowrap;flex:none}
+.ohero .logo span,.ohero .logo b{white-space:nowrap}
+@media(max-width:380px){.swbtn{padding:8px 11px}.swbtn svg{display:none}}
