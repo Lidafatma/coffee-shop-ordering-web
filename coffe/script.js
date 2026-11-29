@@ -123,19 +123,30 @@ const S = {
 
 const local = { orders: {}, menuopts: {} };
 
+function toast(m) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = m;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
 /* --- Data Store (Local / Shared DB Adapter) --- */
 const store = {
   async set(col, id, data) {
     if (S.db) {
       try {
         await S.db.collection(col).doc(id).set(data);
+        return true;
       } catch (e) {
         console.warn(e);
+        toast(e && e.code === 'permission-denied' ? 'Ditolak server. Login sebagai pemilik dulu.' : 'Gagal menyimpan. Cek koneksi internet.');
+        return false;
       }
-    } else {
-      local[col][id] = data;
-      store.pull(col);
     }
+    local[col][id] = data;
+    store.pull(col);
+    return true;
   },
   async del(col, id) {
     if (S.db) {
@@ -525,7 +536,16 @@ async function confirmPay() {
   S.last = id;
   S.orders = [{ id, ...o }, ...S.orders.filter((x) => x.id !== id)];
 
-  await store.set('orders', id, o);
+  const ok = await store.set('orders', id, o);
+  if (!ok) {
+    S.mine = S.mine.filter((x) => x !== id);
+    LS.set('sk_mine', S.mine);
+    S.orders = S.orders.filter((x) => x.id !== id);
+    const b = $('#payBtn');
+    if (b) { b.disabled = false; b.textContent = 'Coba lagi'; }
+    nav();
+    return;
+  }
   S.cart = {};
   S.cust = {};
   S.note = '';
@@ -1004,17 +1024,20 @@ function add(id, d) {
 }
 
 function pinModal() {
+  if (window.sk && window.sk.isOwner()) { enterOwner(); return; }
+  const live = !!window.sk;
   $('#modal').innerHTML = `
     <div class="dlg" id="dlg">
       <h2 style="margin:0 0 4px">Mode Pemilik</h2>
-      <p class="mut" style="margin:0 0 6px">Masukkan PIN untuk membuka dashboard kasir.</p>
-      <input class="in" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
-      <p class="demo">Demo: PIN default adalah 1234</p>
+      <p class="mut" style="margin:0 0 6px">${live ? 'Masuk dengan akun pemilik.' : 'Masukkan PIN untuk membuka dashboard kasir.'}</p>
+      ${live ? '<input class="in" id="em" type="email" placeholder="Email" autocomplete="username" style="letter-spacing:0;font-size:14px;text-align:left">' : ''}
+      <input class="in" id="pin" type="password" ${live ? 'placeholder="Kata sandi" autocomplete="current-password" style="letter-spacing:0;font-size:14px;text-align:left"' : 'inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"'}>
+      <p class="demo" id="lerr" style="color:#c62828">${live ? '' : 'Demo: PIN default adalah 1234'}</p>
       <button class="cta" id="pinGo">Masuk</button>
       <button class="cta alt" id="pinX">Batal</button>
     </div>`;
   $('#modal').classList.add('on');
-  setTimeout(() => $('#pin').focus(), 50);
+  setTimeout(() => ($('#em') || $('#pin')).focus(), 50);
 }
 
 function enterOwner() {
@@ -1031,15 +1054,31 @@ function toCust() {
   scrollTo(0, 0);
 }
 
-function tryPin() {
-  if ($('#pin').value === '1234') {
+function shakeDlg() {
+  const d = $('#dlg');
+  d.classList.remove('err');
+  void d.offsetWidth;
+  d.classList.add('err');
+}
+
+async function tryPin() {
+  if (!window.sk) {
+    if ($('#pin').value === '1234') enterOwner();
+    else { shakeDlg(); $('#pin').value = ''; }
+    return;
+  }
+  const b = $('#pinGo');
+  b.disabled = true;
+  b.textContent = 'Memproses…';
+  try {
+    await window.sk.login($('#em').value.trim(), $('#pin').value);
     enterOwner();
-  } else {
-    const d = $('#dlg');
-    d.classList.remove('err');
-    void d.offsetWidth;
-    d.classList.add('err');
+  } catch (e) {
+    b.disabled = false;
+    b.textContent = 'Masuk';
+    $('#lerr').textContent = 'Email atau kata sandi salah, atau bukan akun pemilik.';
     $('#pin').value = '';
+    shakeDlg();
   }
 }
 
@@ -1232,18 +1271,11 @@ addEventListener('scroll', () => $('#hd').classList.toggle('sc', scrollY > 20), 
 rebuild();
 refresh();
 
-/* --- Optional Shared Database Connection (Safe Fallback in VS Code) --- */
-(async () => {
-  try {
-    if (typeof claude !== 'undefined' && claude.use) {
-      const db = await claude.use('db');
-      if (!db) return;
-      S.db = db;
-      S.demo = false;
-      store.watch('menuopts');
-      store.watch('orders');
-      refresh();
-    }
-  } catch (e) {}
-})();
-
+/* --- Backend hook: dipanggil oleh firebase-init.js setelah Firebase siap --- */
+window.connectBackend = (adapter) => {
+  S.db = adapter;
+  S.demo = false;
+  store.watch('menuopts');
+  store.watch('orders');
+  refresh();
+};
